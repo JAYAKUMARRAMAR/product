@@ -1,31 +1,37 @@
 package com.techie.microservices.product.controller;
 
 import ch.qos.logback.core.net.SyslogOutputStream;
+import com.techie.microservices.product.dto.ProductRequest;
+import com.techie.microservices.product.dto.ProductResponse;
 import com.techie.microservices.product.model.Product;
 import com.techie.microservices.product.repository.ProductRepository;
+import com.techie.microservices.product.service.ProductService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/product")
+@RequiredArgsConstructor
 public class ProductController {
 
-    @Autowired
-    private ProductRepository productRepository;
+    private final ProductService productService;
 
     @PostMapping
-    public Product createProduct(@RequestBody Product product)
+    @ResponseStatus(HttpStatus.CREATED)
+    public ProductResponse createProduct(@RequestBody ProductRequest productRequest)
     {
-        productRepository.save(product);
-        System.out.println(product.getId()+" "+product.getName()+" "+product.getDescription()+" "+product.getPrice());
-        return product;
+        System.out.println(productRequest.id()+" "+productRequest.name()+" "+productRequest.description()+" "+productRequest.price());
+        return productService.createProduct(productRequest);
     }
 
     @GetMapping
-    public List<Product> getAllProduct()
+    @ResponseStatus(HttpStatus.OK)
+    public List<ProductResponse> getAllProduct()
     {
-        return this.productRepository.findAll();
+        return productService.getAllProducts();
     }
 }
